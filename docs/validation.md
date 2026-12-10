@@ -16,10 +16,14 @@ Run `gleam build` and `escript scripts/bench.escript`. Each workload uses 128 lo
 
 The local run measured p95 102 µs for both workloads and a flat watch of 18,560 bytes. Aggregate throughput was 7.13 million idle and 6.34 million backlogged observations/s. Several individual calls and CPU deltas fell below the Windows timer resolution. Zero readings cannot establish a zero CPU or initialization cost. Use the Linux job for finer-grained measurements.
 
-These are first-release baselines. No optimization speedup or production capacity is claimed. See the budgets and recovery expectations in [the design](design.md).
+On Ubuntu 24.04, the same benchmark measured median 10 µs and p95 11 µs per 128-process sweep for both workloads. Mean VM CPU was 0.010 ms/sweep. The backlogged workload measured 13.27 million target observations/s. Empty-watch creation rounded to 0 µs in the warm VM. These figures meet the measured budgets for the synthetic workloads. [Linux job](https://github.com/faveroo/mboxstreak/actions/runs/48444282118/job/148803706616)
+
+These are first-release baselines. See the budgets and recovery expectations in [the design](design.md).
 
 ## Security and remaining work
 
 The build and formatting checks passed locally. The Hex release API reported zero published advisories and no retirements for all three locked packages at audit time. All archive SHA-256 values matched the manifest and Hex release metadata. Source review covered input bounds, privacy, lifecycle, external calls and CI permissions.
+
+Gitleaks 8.30.1 found zero matches in the initial local Git history. CI repeats this check. The audit used the [OWASP threat-modeling guide](https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html) and [GitHub workflow security guidance](https://docs.github.com/en/actions/reference/security/secure-use).
 
 The watch has no durable state. Its owner must re-register PIDs after restart and select thresholds using production observations. The package distribution uses a Git tag and a GitHub-hosted Hex archive. Hex registry publication and workload-specific adapters remain future work.
