@@ -23,6 +23,8 @@ jobs:
         with:
           otp-version: '29.1.2'
           gleam-version: '1.19.2'
+      - name: Test release decision policy
+        run: python3 -m unittest discover -s scripts -p test_publish_release.py
       - name: Format and compile
         run: |
           gleam format --check src test examples/consumer/src
@@ -72,4 +74,4 @@ jobs:
       - name: Publish on GitHub Releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "mboxstreak $GITHUB_REF_NAME" --notes-file CHANGELOG.md
+        run: python3 scripts/publish_release.py
